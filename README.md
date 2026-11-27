@@ -5,7 +5,7 @@
 ## Teknologi yang Digunakan
 - **React 18** – library UI berbasis komponen.
 - **Vite** – bundler & development server cepat.
-- **CSS (`src/style/style.css`)** – styling antarmuka menggunakan CSS biasa.
+- **CSS (`src/style/style.css`)** – styling antarmuka.
 - **Lucide Icons (`lucide-react`)** – ikon vektor modern.
 - **Fetch API** – komunikasi HTTP ke backend (`src/services/api.js`).
 
