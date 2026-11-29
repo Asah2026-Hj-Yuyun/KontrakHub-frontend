@@ -46,9 +46,7 @@ export default function DashboardPage() {
   const unitTerisi = units.filter((u) => u.status === 'terisi').length;
   const unitKosong = units.filter((u) => u.status === 'kosong').length;
   const unitPerluKonfirmasi = units.filter((u) => u.perluKonfirmasi).length;
-  const sewaMendekatiAkhir = units.filter(
-    (u) => u.sewa && typeof u.sewa.sisaHari === 'number' && u.sewa.sisaHari <= 14
-  );
+  const sewaMendekatiAkhir = units.filter((u) => u.sewa && typeof u.sewa.sisaHari === 'number' && u.sewa.sisaHari <= 14);
 
   const pembayaranStats = units.reduce(
     (acc, u) => {
@@ -62,30 +60,32 @@ export default function DashboardPage() {
       }
       return acc;
     },
-    { total: 0, dibayar: 0, belumDibayar: 0 }
-  );
+    
+    { 
+      total: 0, 
+      dibayar: 0, 
+      belumDibayar: 0 
+    });
 
   const alerts = [
-    ...units
-      .filter((u) => u.pembayaran?.status === 'belum_bayar')
-      .map((u) => ({
-        id: `pay-${u.idUnit}`,
-        kode: u.kodeUnit,
-        pesan: `Pembayaran belum lunas (${formatRupiah(u.pembayaran.nominal)})`,
-      })),
+    ...units.filter((u) => u.pembayaran?.status === 'belum_bayar').map((u) => ({
+      id: `pay-${u.idUnit}`,
+      kode: u.kodeUnit,
+      pesan: `Pembayaran belum lunas (${formatRupiah(u.pembayaran.nominal)})`,
+    })),
+
     ...sewaMendekatiAkhir.map((u) => ({
       id: `lease-${u.idUnit}`,
       kode: u.kodeUnit,
       pesan: `Masa sewa berakhir dalam ${u.sewa.sisaHari} hari`,
     })),
-    ...units
-      .filter((u) => u.perluKonfirmasi)
-      .map((u) => ({
-        id: `cond-${u.idUnit}`,
-        kode: u.kodeUnit,
-        pesan: 'Kondisi unit perlu dikonfirmasi pengelola',
-      })),
-  ].slice(0, 6);
+    
+    ...units.filter((u) => u.perluKonfirmasi).map((u) => ({
+      id: `cond-${u.idUnit}`,
+      kode: u.kodeUnit,
+      pesan: 'Kondisi unit perlu dikonfirmasi pengelola',
+    })),
+].slice(0, 6);
 
   const filteredUnits = units.filter((u) => {
     if (filter === 'terisi') return u.status === 'terisi';
@@ -142,7 +142,7 @@ export default function DashboardPage() {
             <CalendarClock size={20} color="#f43f5e" />
           </div>
           <p className="kpi-value">{sewaMendekatiAkhir.length} Penyewa</p>
-          <p className="kpi-subtext">Batas waktu ≤ 14 hari</p>
+          <p className="kpi-subtext">Batas waktu kurang dari 14 hari</p>
         </div>
 
         <div className="card">

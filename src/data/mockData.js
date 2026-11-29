@@ -1,5 +1,5 @@
 /**
- * Data fixture sesuai skenario uji:
+ * Data fixture skenario uji:
  * - 10 unit (6 terisi, 4 kosong)
  * - Total tagihan Rp4.150.000 (Dibayar Rp1.550.000, Belum dibayar Rp2.600.000)
  * - Penanganan harga kosong ("Belum diisi") tanpa crash atau dihitung Rp0
