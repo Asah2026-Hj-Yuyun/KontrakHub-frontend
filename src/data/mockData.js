@@ -114,7 +114,7 @@ export const MOCK_UNITS = [
   {
     idUnit: 8,
     kodeUnit: 'KTR-08',
-    hargaPerBulan: null, // Uji penanganan data harga belum diisi
+    hargaPerBulan: null, // Uji penanganan data harga
     kamarTidur: 1,
     kamarMandi: 1,
     dapur: 1,

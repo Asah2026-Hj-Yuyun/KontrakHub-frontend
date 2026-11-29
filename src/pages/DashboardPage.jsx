@@ -7,8 +7,10 @@ import {
   RefreshCw,
   CheckCircle2,
   Clock,
+  Edit,
+  Trash2,
 } from 'lucide-react';
-import { getDashboardData } from '../services/api';
+import { getDashboardData, addUnit, updateUnit, deleteUnit } from '../services/api';
 
 const formatRupiah = (amount) => {
   if (amount === null || amount === undefined) {
@@ -26,6 +28,8 @@ export default function DashboardPage() {
   const [source, setSource] = useState('demo');
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('semua');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingUnit, setEditingUnit] = useState(null);
 
   const loadData = async () => {
     setLoading(true);
@@ -41,6 +45,38 @@ export default function DashboardPage() {
   useEffect(() => {
     loadData();
   }, []);
+
+  // CRUD
+  const handleAdd = () => {
+    setEditingUnit(null);
+    setModalOpen(true);
+  };
+
+  const handleEdit = (unit) => {
+    setEditingUnit(unit);
+    setModalOpen(true);
+  };
+
+  const handleDelete = async (id) => {
+    if (window.confirm('Hapus unit ini?')) {
+      await deleteUnit(id);
+      await loadData();
+    }
+  };
+
+  const handleSubmit = async (payload) => {
+    if (editingUnit) {
+      await updateUnit(editingUnit.idUnit, payload);
+    } else {
+      await addUnit(payload);
+    }
+    setModalOpen(false);
+    await loadData();
+  };
+
+  const handleCancel = () => {
+    setModalOpen(false);
+  };
 
   const totalUnit = units.length;
   const unitTerisi = units.filter((u) => u.status === 'terisi').length;

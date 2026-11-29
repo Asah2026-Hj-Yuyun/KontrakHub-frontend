@@ -76,6 +76,70 @@ export function logout() {
   localStorage.removeItem('kontrakhub_demo_user');
 }
 
+// Helper to load/save mock units in demo mode
+const loadMockUnits = () => {
+  const stored = localStorage.getItem('kontrakhub_mock_units');
+  if (stored) {
+    try {
+      return JSON.parse(stored);
+    } catch {
+      return MOCK_UNITS;
+    }
+  }
+  return MOCK_UNITS;
+};
+
+const saveMockUnits = (units) => {
+  localStorage.setItem('kontrakhub_mock_units', JSON.stringify(units));
+};
+
+export async function addUnit(unit) {
+  const token = getToken();
+  if (token && token !== 'demo-token') {
+    const res = await request('/unit', { method: 'POST', body: JSON.stringify(unit) });
+    return res.data;
+  }
+  const units = loadMockUnits();
+  const newUnit = { idUnit: Date.now(), ...unit };
+  const updated = [...units, newUnit];
+  saveMockUnits(updated);
+  return newUnit;
+}
+
+export async function updateUnit(id, unit) {
+  const token = getToken();
+  if (token && token !== 'demo-token') {
+    const res = await request(`/unit/${id}`, { method: 'PUT', body: JSON.stringify(unit) });
+    return res.data;
+  }
+  const units = loadMockUnits();
+  const updated = units.map((u) => (u.idUnit === id ? { ...u, ...unit } : u));
+  saveMockUnits(updated);
+  return updated.find((u) => u.idUnit === id);
+}
+
+export async function deleteUnit(id) {
+  const token = getToken();
+  if (token && token !== 'demo-token') {
+    await request(`/unit/${id}`, { method: 'DELETE' });
+    return true;
+  }
+  const units = loadMockUnits();
+  const updated = units.filter((u) => u.idUnit !== id);
+  saveMockUnits(updated);
+  return true;
+}
+
+export async function getUnitById(id) {
+  const token = getToken();
+  if (token && token !== 'demo-token') {
+    const res = await request(`/unit/${id}`);
+    return res.data;
+  }
+  const units = loadMockUnits();
+  return units.find((u) => u.idUnit === id);
+}
+
 export async function getDashboardData() {
   const token = getToken();
   let units = MOCK_UNITS;

@@ -10,7 +10,7 @@ import {
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'unit', label: 'Manajemen Unit', icon: Building2, soon: true },
+  { id: 'unit', label: 'Manajemen Unit', icon: Building2 },
   { id: 'kondisi', label: 'Kondisi Unit', icon: ClipboardCheck, soon: true },
   { id: 'penyewa', label: 'Data Penyewa', icon: Users, soon: true },
   { id: 'sewa', label: 'Masa Sewa', icon: CalendarClock, soon: true },
