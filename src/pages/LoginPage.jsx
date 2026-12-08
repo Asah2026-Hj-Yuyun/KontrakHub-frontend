@@ -74,7 +74,7 @@ export default function LoginPage({ onLoginSuccess }) {
         </form>
 
         <p className="login-hint">
-          Jika backend belum aktif, login otomatis menggunakan mode demo/fixture.
+          Pastikan backend lokal aktif. Data dashboard berasal dari database.
         </p>
       </div>
     </div>

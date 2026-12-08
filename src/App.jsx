@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react';
 import { getCurrentUser, logout } from './services/api';
 import Layout from './components/Layout';
 import LoginPage from './pages/LoginPage';
-import DashboardPage from './pages/DashboardPage';
-import UnitsPage from './pages/UnitsPage';
+import MonitoringPage from './pages/MonitoringPage';
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -36,7 +35,7 @@ export default function App() {
       onSelectMenu={setActiveMenu}
       onLogout={handleLogout}
     >
-      {activeMenu === 'unit' ? <UnitsPage /> : <DashboardPage />}
+      <MonitoringPage key={activeMenu} menu={activeMenu} user={user} />
     </Layout>
   );
 }

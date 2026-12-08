@@ -1,6 +1,6 @@
 import { MOCK_UNITS } from '../data/mockData';
 
-const API_BASE_URL = 'http://localhost:4000/api/v1';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:4000/api/v1';
 
 const getToken = () => localStorage.getItem('kontrakhub_token');
 
@@ -33,25 +33,15 @@ async function request(endpoint, options = {}) {
 }
 
 export async function login(email, password) {
-  try {
-    const res = await request('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, kata_sandi: password }),
-    });
-    setToken(res.data.token);
-    return { user: res.data.pengguna || { email, peran: 'pemilik' }, mode: 'live' };
-  } catch {
-    if (email === 'test@gmail.com' && password === '1234') {
-      const demoUser = {
-        email: 'test@gmail.com',
-        peran: 'pemilik',
-      };
-      setToken('demo-token');
-      localStorage.setItem('kontrakhub_demo_user', JSON.stringify(demoUser));
-      return { user: demoUser, mode: 'demo' };
-    }
-    throw new Error('Email atau kata sandi salah (Mode Demo: test@gmail.com / 1234)');
-  }
+  const res = await request('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+  setToken(res.data.token);
+  return { user: res.data.pengguna, mode: 'live' };
+}
+
+export async function monitoringRequest(endpoint, method = 'GET', body) {
+  if (!getToken() || getToken() === 'demo-token') throw new Error('Masuk kembali menggunakan akun backend.');
+  const res = await request(endpoint, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+  return res.data;
 }
 
 export async function getCurrentUser() {
@@ -59,8 +49,8 @@ export async function getCurrentUser() {
   if (!token) return null;
 
   if (token === 'demo-token') {
-    const saved = localStorage.getItem('kontrakhub_demo_user');
-    return saved ? JSON.parse(saved) : { email: 'test@gmail.com', peran: 'pemilik' };
+    logout();
+    return null;
   }
 
   try {
