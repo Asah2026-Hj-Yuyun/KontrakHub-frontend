@@ -128,3 +128,85 @@ export async function getWhatsapp (jenis, id) {
   const res = await request('/whatsapp/' + jenis + '/' + id)
   return res.data
 }
+
+let mockUnits = [...MOCK_UNITS]
+
+export async function getUnits () {
+  if (!USE_MOCK) {
+    const res = await request('/unit')
+    return res.data
+  }
+
+  return mockUnits.map(u => ({
+    id_unit: u.idUnit,
+    kode_unit: u.kodeUnit,
+    harga_per_bulan: u.hargaPerBulan,
+    lebar_unit: u.lebarUnit,
+    status: u.status,
+    kondisi: u.kondisi,
+    perlu_konfirmasi: u.perluKonfirmasi
+  }))
+}
+
+export async function addUnit (data) {
+  if (!USE_MOCK) {
+    const res = await request('/unit', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    })
+    return res.data
+  }
+
+  const baru = {
+    idUnit: Math.max(...mockUnits(u => u.idUnit)) + 1,
+    kodeUnit: data.kode_unit,
+    hargaPerBulan: Number(data.harga_per_bulan),
+    kamarTidur: 1,
+    kamarMandi: 1,
+    dapur: 1,
+    lebarUnit: data.lebar_unit,
+    status: data.status,
+    kondisi: 'Baik',
+    perrluKonfirmasi: false,
+    penyewa: null,
+    sewa: null,
+    pembayaran: null
+  }
+
+  mockUnits = [...mockUnits, baru]
+  return baru
+}
+
+export async function updateUnit (id, data) {
+  if (!USE_MOCK) {
+    const res = await request('/unit/' + id, {
+      method: 'PUT',
+      body: JSON.stringify(data)
+    })
+    return res.data
+  }
+
+  mockUnits = mockUnits.map(u => {
+    if (u.idUnit !== id) return u
+    return {
+      ...u,
+      kodeUnit: data.kode_unit,
+      hargaPerBulan: Number(data.harga_per_bulan),
+      lebarUnit: data.lebar_unit,
+      status: data.status
+    }
+  })
+  return mockUnits.find(u => u.idUnit === id)
+}
+
+export async function deleteUnit (id) {
+  if (!MOCK_UNITS) {
+    const res = await request('/unit' + id, {
+      methode: 'DELETE'
+    })
+    return res.data
+  }
+
+  mockUnits = mockUnits.filter(u => u.idUnit !== id)
+  return { id_unit: id }
+}

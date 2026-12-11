@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { getDashboard, getWhatsapp } from '@/services/api'
-import { rupiah } from '../utils/format'
+import { rupiah } from '@/utils/format'
 import PageHeader from '@/components/layout/PageHeader'
-import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Table,
   TableBody,
@@ -10,10 +10,10 @@ import {
   TableHead,
   TableHeader,
   TableRow
-} from '../components/ui/table'
-import { Button } from '../components/ui/button'
-import { Badge } from '../components/ui/badge'
-import { Input } from '../components/ui/input'
+} from '@/components/ui/table'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
 
 function labelStatus (value) {
   if (value === 'lunas') return 'Lunas'

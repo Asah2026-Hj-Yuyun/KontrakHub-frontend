@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { useAuth } from './hooks/useAuth'
 import Sidebar from './components/layout/Sidebar'
 import LoginPage from './pages/LoginPage'
-import DashboardPage from './pages/DashboardPage'
-import UnitsPage from './pages/UnitsPage'
-import KondisiPage from './pages/KondisiPage'
-import PenyewaPage from './pages/PenyewaPage'
-import MasaSewaPage from './pages/MasaSewaPage'
-import PembayaranPage from './pages/PembayaranPage'
-import ReminderPage from './pages/ReminderPage'
+import DashboardPemilik from './pages/pemilik/DashboardPemilik'
+import UnitsPemilik from './pages/pemilik/UnitsPemilik'
+import KondisiPemilik from './pages/pemilik/KondisiPemilik'
+import PenyewaPemilik from './pages/pemilik/PenyewaPemilik'
+import MasaSewaPemilik from './pages/pemilik/MasaSewaPemilik'
+import PembayaranPemilik from './pages/pemilik/PembayaranPemilik'
+import ReminderPemilik from './pages/pemilik/ReminderPemilik'
 
 export default function App () {
   const { user, checking, login, logout } = useAuth()
@@ -35,13 +35,13 @@ export default function App () {
         onLogout={logout}
       />
       <main className='flex-1 p-6'>
-        {activeMenu === 'dashboard' && <DashboardPage user={user} />}
-        {activeMenu === 'units' && <UnitsPage />}
-        {activeMenu === 'kondisi' && <KondisiPage />}
-        {activeMenu === 'penyewa' && <PenyewaPage />}
-        {activeMenu === 'masa-sewa' && <MasaSewaPage />}
-        {activeMenu === 'pembayaran' && <PembayaranPage />}
-        {activeMenu === 'reminder' && <ReminderPage />}
+        {activeMenu === 'dashboard' && <DashboardPemilik user={user} />}
+        {activeMenu === 'units' && <UnitsPemilik />}
+        {activeMenu === 'kondisi' && <KondisiPemilik />}
+        {activeMenu === 'penyewa' && <PenyewaPemilik />}
+        {activeMenu === 'masa-sewa' && <MasaSewaPemilik />}
+        {activeMenu === 'pembayaran' && <PembayaranPemilik />}
+        {activeMenu === 'reminder' && <ReminderPemilik />}
       </main>
     </div>
   )
