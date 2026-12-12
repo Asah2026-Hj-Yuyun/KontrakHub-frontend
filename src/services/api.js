@@ -167,7 +167,7 @@ export async function addUnit (data) {
     lebarUnit: data.lebar_unit,
     status: data.status,
     kondisi: 'Baik',
-    perrluKonfirmasi: false,
+    perluKonfirmasi: false,
     penyewa: null,
     sewa: null,
     pembayaran: null
@@ -209,4 +209,94 @@ export async function deleteUnit (id) {
 
   mockUnits = mockUnits.filter(u => u.idUnit !== id)
   return { id_unit: id }
+}
+
+let mockKondisi = mockUnits.map(u => ({
+  id_kondisi: u.idUnit,
+  id_unit: u.idUnit,
+  kode_unit: u.kodeUnit,
+  kondisi: u.kondisi,
+  catatan: '',
+  tanggal: null,
+  perlu_konfirmasi: u.perluKonfirmasi
+}))
+
+export async function getKondisi () {
+  if (!USE_MOCK) {
+    const res = await request('/kondisi-unit')
+    return res.data
+  }
+  return [...mockKondisi]
+}
+
+export async function addKondisi (data) {
+  if (!USE_MOCK) {
+    const res = await request('/kondisi-unit', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    })
+    return res.data
+  }
+
+  const unit = mockUnits.find(u => u.idUnit === Number(data.unit_id))
+  if (!unit) {
+    throw new Error('Unit tidak ditemukan')
+  }
+
+  const sekarang = new Date()
+  const bulan = String(sekarang.getMonth() + 1).padStart(2, '0')
+  const hari = String(sekarang.getDate().padStart(2, '0'))
+  const tanggal = sekarang.getFullYear() + '-' + bulan + +'-' + hari
+  const baru = {
+    id_kondisi: Math.max(...mockKondisi.map(k => k.id_kondisi), 0) + 1,
+    id_unit: unit.idUnit,
+    kode_unit: unit.kodeUnit,
+    kondisi: data.kondisi,
+    catatan: data.catatan || '',
+    tanggal: data.tanggal || tanggal,
+    perlu_konfirmasi: true
+  }
+
+  mockKondisi = [baru, ...mockKondisi]
+  mockUnits = mockUnits.map(u => {
+    if (u.idUnit !== unit.idUnit) return u
+    return { ...u, kondisi: data.kondisi, perluKonfirmasi: true }
+  })
+  return baru
+}
+
+export async function konfirmasiKondisi (id) {
+  if (!USE_MOCK) {
+    const res = await request('/kondisi-unit/' + id + '/konfimrasi', {
+      method: 'PATCH'
+    })
+    return res.data
+  }
+  mockKondisi = mockKondisi.map(k => {
+    if (k.id_kondisi !== id) return k
+    return { ...k, perlu_konfirmasi: false }
+  })
+
+  const laporan = mockKondisi.find(k => k.id_kondisi === id)
+  if (laporan) {
+    const masihPerlu = mockKondisi.some(
+      k => k.id_unit === laporan.id_unit && k.perlu_konfirmasi
+    )
+    mockUnits = mockUnits.map(u => {
+      if (u.idUnit !== laporan.id_unit) return u
+      return { ...u, perluKonfirmasi: masihPerlu }
+    })
+  }
+  return laporan
+}
+
+export async function deleteKondisi (id) {
+  if (!USE_MOCK) {
+    const res = await request('/kondisi-unit/' + id, {
+      method: 'DELETE'
+    })
+    return res.data
+  }
+  mockKondisi = mockKondisi.filter(k => k.id_kondisi !== id)
+  return { id_kondisi: id }
 }
