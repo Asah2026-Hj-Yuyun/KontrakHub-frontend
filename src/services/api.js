@@ -245,8 +245,8 @@ export async function addKondisi (data) {
 
   const sekarang = new Date()
   const bulan = String(sekarang.getMonth() + 1).padStart(2, '0')
-  const hari = String(sekarang.getDate().padStart(2, '0'))
-  const tanggal = sekarang.getFullYear() + '-' + bulan + +'-' + hari
+  const hari = String(sekarang.getDate()).padStart(2, '0')
+  const tanggal = sekarang.getFullYear() + '-' + bulan + '-' + hari
   const baru = {
     id_kondisi: Math.max(...mockKondisi.map(k => k.id_kondisi), 0) + 1,
     id_unit: unit.idUnit,

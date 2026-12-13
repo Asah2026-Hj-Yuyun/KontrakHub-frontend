@@ -1,330 +1,312 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react';
+import { DataTable } from 'primereact/datatable';
+import { Column } from 'primereact/column';
+import { Button } from 'primereact/button';
+import { Tag } from 'primereact/tag';
+import { Dropdown } from 'primereact/dropdown';
+import { Calendar } from 'primereact/calendar';
+import { InputText } from 'primereact/inputtext';
+import { Card } from 'primereact/card';
+import { Message } from 'primereact/message';
+import PageHeader from '@/components/layout/PageHeader';
 import {
   getKondisi,
   addKondisi,
   konfirmasiKondisi,
   deleteKondisi,
-  getUnits
-} from '@/services/api'
+  getUnits,
+} from '@/services/api';
 
-import PageHeader from '@/components/layout/PageHeader'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '@/components/ui/table'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+const kondisiOptions = [
+  { label: 'Baik', value: 'Baik' },
+  { label: 'Perlu Cek', value: 'Perlu Cek' },
+  { label: 'Perlu Perbaikan', value: 'Perlu Perbaikan' },
+];
 
-function badgeKondisiClass (value) {
-  if (value === 'Baik') {
-    return 'bg-emerald-600 text-white hover:bg-emerald-600'
-  }
-  if (value === 'Perlu Cek') {
-    return 'bg-amber-500 text-white hoverr:bg-ambel-500'
-  }
-  if (value === 'Perlu Perbaikan') {
-    return 'bg-red-600 text-white hover:bg-red-600'
-  }
-  return 'bg-slate-200 text-slate-700 hoverLbg-slate-200'
+function formatTanggal(tanggal) {
+  const tahun = tanggal.getFullYear();
+  const bulan = String(tanggal.getMonth() + 1).padStart(2, '0');
+  const hari = String(tanggal.getDate()).padStart(2, '0');
+  return `${tahun}-${bulan}-${hari}`;
 }
 
-function badgeKonfirmasiClass (perluKonfirmasi) {
-  if (perluKonfirmasi) {
-    return 'bg-red-600 text-white hover:bg-red-600'
-  }
-  return 'bg-emerald-600 text-white hover:bg-emeral-600'
-}
+export default function KondisiPemilik() {
+  const [kondisiList, setKondisiList] = useState([]);
+  const [unitOptions, setUnitOptions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [unitId, setUnitId] = useState(null);
+  const [kondisi, setKondisi] = useState('Baik');
+  const [catatan, setCatatan] = useState('');
+  const [tanggal, setTanggal] = useState(new Date());
 
-function tanggalHariIni () {
-  const sekarang = new Date()
-  const bulan = String(sekarang.getMonth() + 1).padStart(2, '0')
-  const hari = String(sekarang.getDate()).padStart(2, '0')
-  return sekarang.getFullYear() + '-' + bulan + '-' + hari
-}
-
-export default function KondisiPemilik () {
-  const [kondisiList, setKondisiList] = useState([])
-  const [units, setUnits] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [pesan, setPesan] = useState('')
-  const [form, setForm] = useState({
-    unit_id: '',
-    kondisi: 'Baik',
-    catatan: '',
-    tanggal: tanggalHariIni()
-  })
-
-  async function muat () {
-    setLoading(true)
+  async function loadData() {
+    setLoading(true);
+    setError('');
     try {
-      const hasilKondisi = await getKondisi()
-      setKondisiList(hasilKondisi)
-      const hasilUnit = await getUnits()
-      setUnits(hasilUnit)
-      if (hasilUnit.length > 0) {
-        setForm(sebelum => ({
-          ...sebelum,
-          unit_id: sebelum.unit_id || hasilUnit[0].id_unit
-        }))
-      }
+      const data = await getKondisi();
+      setKondisiList(data);
+      const units = await getUnits();
+      setUnitOptions(
+        units.map((u) => ({ label: u.kode_unit, value: u.id_unit })),
+      );
     } catch (err) {
-      setPesan(err.message)
+      setError(err.message);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   }
 
   useEffect(() => {
-    muat()
-  }, [])
+    loadData();
+  }, []);
 
-  function handleChange (e) {
-    setForm({ ...form, [e.target.name]: e.target.value })
-  }
-
-  async function handleSubmit (e) {
-    e.preventDefault()
-    if (!form.unit_id) {
-      setPesan('Pilih unit dulu')
-      return
-    }
-    if (!form.tanggal) {
-      setPesan('Pilih tanggal dulu')
-      return
-    }
+  async function handleSubmit() {
+    setError('');
+    setMessage('');
     try {
       await addKondisi({
-        unit_id: Number(form.unit_id),
-        kondisi: form.kondisi,
-        catatan: form.catatan,
-        tanggal: form.tanggal
-      })
-      setPesan('Laporan kondisi berhasil ditambah')
-      setForm({
-        ...form,
-        kondisi: 'Baik',
-        catatan: '',
-        tanggal: tanggalHariIni()
-      })
-      await muat()
+        unit_id: unitId,
+        kondisi,
+        catatan,
+        tanggal: formatTanggal(tanggal),
+      });
+      setMessage('Laporan kondisi berhasil ditambah');
+      setCatatan('');
+      await loadData();
     } catch (err) {
-      setPesan(err.message)
+      setError(err.message);
     }
   }
 
-  async function handleKonfirmasi (id) {
+  async function handleKonfirmasi(row) {
+    setError('');
+    setMessage('');
     try {
-      await konfirmasiKondisi(id)
-      setPesan('Kondisi unit berhasil dikonfirmasi')
-      await muat()
+      await konfirmasiKondisi(row.id_kondisi);
+      setMessage('Laporan kondisi berhasil dikonfirmasi');
+      await loadData();
     } catch (err) {
-      setPesan(err.message)
+      setError(err.message);
     }
   }
 
-  async function handleHapus (id) {
-    if (!confirm('hapus laporan kondisi ini?')) return
+  async function handleHapus(row) {
+    setError('');
+    setMessage('');
     try {
-      await deleteKondisi(id)
-      setPesan('Laporan kondisi berhasil dihapus')
-      await muat()
+      await deleteKondisi(row.id_kondisi);
+      setMessage('Laporan kondisi berhasil dihapus');
+      await loadData();
     } catch (err) {
-      setPesan(err.message)
+      setError(err.message);
     }
   }
 
-  if (loading) {
-    return <div> Memuat.. </div>
+  const totalLaporan = kondisiList.length;
+  const perluKonfirmasi = kondisiList.filter(
+    (k) => k.perlu_konfirmasi,
+  ).length;
+  const terkonfirmasi = totalLaporan - perluKonfirmasi;
+
+  function kondisiTemplate(row) {
+    let severity = 'success';
+    if (row.kondisi === 'Perlu Cek') {
+      severity = 'warning';
+    }
+    if (row.kondisi === 'Perlu Perbaikan') {
+      severity = 'danger';
+    }
+    return <Tag value={row.kondisi} severity={severity} />;
   }
-  const perluKonfirmasi = kondisiList.filter(k => k.perlu_konfirmasi).length
-  const terkonfirmasi = kondisiList.length - perluKonfirmasi
+
+  function catatanTemplate(row) {
+    return row.catatan || '-';
+  }
+
+  function tanggalTemplate(row) {
+    return row.tanggal || '-';
+  }
+
+  function konfirmasiTemplate(row) {
+    if (row.perlu_konfirmasi) {
+      return <Tag value="Perlu konfirmasi" severity="danger" />;
+    }
+    return <Tag value="Terkonfirmasi" severity="success" />;
+  }
+
+  function aksiTemplate(row) {
+    return (
+      <div className="flex flex-wrap gap-2">
+        {row.perlu_konfirmasi && (
+          <Button
+            label="Konfirmasi"
+            icon="pi pi-check"
+            severity="success"
+            size="small"
+            onClick={() => handleKonfirmasi(row)}
+          />
+        )}
+        <Button
+          label="Hapus"
+          icon="pi pi-trash"
+          severity="danger"
+          size="small"
+          onClick={() => handleHapus(row)}
+        />
+      </div>
+    );
+  }
 
   return (
-    <div className='sapce-y-6'>
+    <div>
       <PageHeader
-        title='Kondisi Unit'
-        subtitle='Monitoring dan konfirmasi kondisi unit kontrakan Hj. Yuyun'
-        onReload={muat}
+        title="Kondisi Unit"
+        subtitle="Monitoring dan konfirmasi kondisi unit kontrakan"
+        onReload={loadData}
       />
-      {pesan && <p>{pesan}</p>}
-      <div className='grid grid-cols gap-4'>
+
+      {error && (
+        <Message severity="error" text={error} className="mb-4 w-full" />
+      )}
+      {message && (
+        <Message severity="success" text={message} className="mb-4 w-full" />
+      )}
+
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card>
-          <CardContent className='pt-6'>
-            <p className='text-sm text-slate-500'>Total laporan</p>
-            <p className='text-2xl font-bold'>{kondisiList.length}</p>
-          </CardContent>
+          <p className="text-base text-slate-500">Total laporan</p>
+          <p className="text-3xl font-bold text-slate-900">{totalLaporan}</p>
         </Card>
         <Card>
-          <CardContent className='pt-6'>
-            <p className='text-sm text-slate-500'> Perlu konfirmasi</p>
-            <p className='text-2xl font-bold'>{perluKonfirmasi}</p>
-          </CardContent>
+          <p className="text-base text-slate-500">Perlu konfirmasi</p>
+          <p className="text-3xl font-bold text-slate-900">
+            {perluKonfirmasi}
+          </p>
         </Card>
         <Card>
-          <CardContent className='pt-6'>
-            <p className='text-sm text-slate-500'>Terkonfirmsi</p>
-            <p className='text-2xl font-bold'>{terkonfirmasi}</p>
-          </CardContent>
+          <p className="text-base text-slate-500">Terkonfirmasi</p>
+          <p className="text-3xl font-bold text-slate-900">
+            {terkonfirmasi}
+          </p>
         </Card>
       </div>
-      <Card>
-        <CardHeader>
-          <CardTitle>Tambah Laporan Kondisi</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className='space-y-4'>
-            <div className='grid grid-cols-4 gap-4'>
-              <div>
-                <Label>Unit</Label>
-                <select
-                  name='unit_id'
-                  value={form.unit_id}
-                  onChange={handleChange}
-                  className='w-full border rounded-md h-10 px-3'
-                >
-                  {units.map(u => (
-                    <option key={u.id_unit} value={u.id_unit}>
-                      {u.kode_unit}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <Label>Kondisi</Label>
-                <select
-                  name='kondisi'
-                  value={form.kondisi}
-                  onChange={handleChange}
-                  className='w-full border rounded-md h-10 px-3'
-                >
-                  <option value='Baik'>Baik</option>
-                  <option value='Perlu Cek'>Perlu Cek</option>
-                  <option value='Perlu Perbaikan'>Perlu Perbaikan</option>
-                </select>
-              </div>
-              <div>
-                <Label>Tanggal</Label>
-                <Input
-                  name='tanggal'
-                  type='date'
-                  value={form.tanggal}
-                  onChange={handleChange}
-                  required
+
+      <Card title="Tambah Laporan Kondisi">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <label className="text-base font-medium">Unit</label>
+            <Dropdown
+              value={unitId}
+              options={unitOptions}
+              onChange={(e) => setUnitId(e.value)}
+              placeholder="Pilih unit"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label className="text-base font-medium">Kondisi</label>
+            <Dropdown
+              value={kondisi}
+              options={kondisiOptions}
+              onChange={(e) => setKondisi(e.value)}
+              placeholder="Pilih kondisi"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label className="text-base font-medium">Catatan</label>
+            <InputText
+              value={catatan}
+              onChange={(e) => setCatatan(e.target.value)}
+              placeholder="Tulis catatan kondisi"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label className="text-base font-medium">Tanggal</label>
+            <Calendar
+              value={tanggal}
+              onChange={(e) => setTanggal(e.value)}
+              dateFormat="yy-mm-dd"
+              showIcon
+            />
+          </div>
+        </div>
+        <Button
+          label="Tambah Laporan"
+          icon="pi pi-plus"
+          severity="info"
+          style={{ marginTop: '24px' }}
+          onClick={handleSubmit}
+        />
+      </Card>
+
+      <Card title="Daftar Kondisi Unit" className="mt-6">
+        {loading ? (
+          <p className="text-base text-slate-500">Memuat data kondisi...</p>
+        ) : (
+          <>
+            <div className="hidden md:block">
+              <DataTable
+                value={kondisiList}
+                paginator
+                rows={10}
+                rowsPerPageOptions={[5, 10, 20]}
+                stripedRows
+                emptyMessage="Belum ada laporan kondisi"
+              >
+                <Column field="kode_unit" header="Unit" sortable />
+                <Column header="Kondisi" body={kondisiTemplate} />
+                <Column
+                  field="catatan"
+                  header="Catatan"
+                  body={catatanTemplate}
                 />
-              </div>
-              <div>
-                <Label>Catatan</Label>
-                <Input
-                  name='catatan'
-                  value={form.catatan}
-                  onChange={handleChange}
-                  placeholder='Contoh: keran bocor'
+                <Column
+                  field="tanggal"
+                  header="Tanggal"
+                  sortable
+                  body={tanggalTemplate}
                 />
-              </div>
+                <Column header="Konfirmasi" body={konfirmasiTemplate} />
+                <Column header="Aksi" body={aksiTemplate} />
+              </DataTable>
             </div>
 
-            <Button
-              type='submit'
-              className='bg-slate-900 text-white hover:bg-slate-800'
-            >
-              Tambah Laporan
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>Daftar Kondisi Unit</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table className='text-base'>
-            <TableHeader>
-              <TableRow className='bg-slate-200 border-b-2 border-slate-400 hover:bg-slate-200'>
-                <TableHead className='text-base font-bold uppercase tracking-wide text-slate-900'>
-                  Unit
-                </TableHead>
-                <TableHead className='text-base font-bold uppercase tracking-wide text-slate-900'>
-                  Kondisi
-                </TableHead>
-                <TableHead className='text-base font-bold uppercase tracking-wide text-slate-900'>
-                  Catatan
-                </TableHead>
-                <TableHead className='text-base font-bold uppercase tracking-wide text-slate-900'>
-                  Tanggal
-                </TableHead>
-                <TableHead className='text-base font-bold uppercase tracking-wide text-slate-900'>
-                  Konfirmasi
-                </TableHead>
-                <TableHead className='text-base font-bold uppercase tracking-wide text-slate-900'>
-                  Aksi
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {kondisiList.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={6} className='text-base'>
-                    Belum ada laporan kondisi
-                  </TableCell>
-                </TableRow>
-              )}
-              {kondisiList.map((k, i) => (
-                <TableRow
-                  key={k.id_kondisi}
-                  className={i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}
+            <div className="flex flex-col gap-3 md:hidden">
+              {kondisiList.map((row) => (
+                <div
+                  key={row.id_kondisi}
+                  className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-white p-4"
                 >
-                  <TableCell className='font-medium text-base'>
-                    {k.kode_unit}
-                  </TableCell>
-                  <TableCell>
-                    <Badge className={badgeKondisiClass(k.kondisi)}>
-                      {k.kondisi}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className='text-base'>
-                    {k.catatan || '-'}
-                  </TableCell>
-                  <TableCell className='text-base'>
-                    {k.tanggal || '-'}
-                  </TableCell>
-                  <TableCell>
-                    <Badge className={badgeKonfirmasiClass(k.perlu_konfirmasi)}>
-                      {k.perlu_konfirmasi
-                        ? 'Perlu konfirmasi'
-                        : 'Terkonfirmasi'}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className='space-x-2'>
-                    {k.perlu_konfirmasi && (
-                      <Button
-                        size='sm'
-                        className='bg-slate-900 text-white hover:bg-slate-800'
-                        onClick={() => handleKonfirmasi(k.id_kondisi)}
-                      >
-                        Konfirmasi
-                      </Button>
-                    )}
-                    <Button
-                      size='sm'
-                      className='bg-red-600 text-white hover:bg-red-700'
-                      onClick={() => handleHapus(k.id_kondisi)}
-                    >
-                      Hapus
-                    </Button>
-                  </TableCell>
-                </TableRow>
+                  <p className="text-lg font-bold text-slate-900">
+                    {row.kode_unit}
+                  </p>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-slate-500">Kondisi</span>
+                    {kondisiTemplate(row)}
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-slate-500">Catatan</span>
+                    <span className="text-right">{row.catatan || '-'}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-slate-500">Tanggal</span>
+                    <span>{row.tanggal || '-'}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-slate-500">Konfirmasi</span>
+                    {konfirmasiTemplate(row)}
+                  </div>
+                  <div className="mt-2">{aksiTemplate(row)}</div>
+                </div>
               ))}
-            </TableBody>
-          </Table>
-        </CardContent>
+              {kondisiList.length === 0 && (
+                <p className="text-slate-500">Belum ada laporan kondisi</p>
+              )}
+            </div>
+          </>
+        )}
       </Card>
     </div>
-  )
+  );
 }

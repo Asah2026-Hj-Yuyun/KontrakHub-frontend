@@ -1,260 +1,326 @@
-import { useEffect, useState } from 'react'
-import { getUnits, addUnit, updateUnit, deleteUnit } from '@/services/api'
-import { rupiah } from '@/utils/format'
-import PageHeader from '@/components/layout/PageHeader'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { useEffect, useState } from 'react';
+import { DataTable } from 'primereact/datatable';
+import { Column } from 'primereact/column';
+import { Button } from 'primereact/button';
+import { Tag } from 'primereact/tag';
+import { Dropdown } from 'primereact/dropdown';
+import { InputText } from 'primereact/inputtext';
+import { InputNumber } from 'primereact/inputnumber';
+import { Card } from 'primereact/card';
+import { Message } from 'primereact/message';
+import { ConfirmDialog, confirmDialog } from 'primereact/confirmdialog';
+import PageHeader from '@/components/layout/PageHeader';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from '@/components/ui/table'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
-import { Label } from '@/components/ui/label'
+  getUnits,
+  addUnit,
+  updateUnit,
+  deleteUnit,
+} from '@/services/api';
+import { formatRupiah } from '@/utils/format';
 
-function badgeClass (value) {
-  if (value === 'terisi')
-    return 'bg-emerald-600 text-white hover:bg-emerald-600'
-  if (value === 'kosong') return 'bg-red-600 text-white hover:bg-red-600'
-  return 'bg-slate-200 text-slate-700 hover:bg-slate-200'
-}
+const statusOptions = [
+  { label: 'Terisi', value: 'terisi' },
+  { label: 'Kosong', value: 'kosong' },
+];
 
-export default function UnitsPemilik () {
-  const [units, setUnits] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [pesan, setPesan] = useState('')
-  const [editId, setEditId] = useState(null)
-  const [form, setForm] = useState({
-    kode_unit: '',
-    harga_per_bulan: '',
-    lebar_unit: '',
-    status: 'kosong'
-  })
+export default function UnitsPemilik() {
+  const [unitList, setUnitList] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [editingId, setEditingId] = useState(null);
+  const [kodeUnit, setKodeUnit] = useState('');
+  const [hargaPerBulan, setHargaPerBulan] = useState(null);
+  const [lebarUnit, setLebarUnit] = useState(null);
+  const [status, setStatus] = useState('kosong');
 
-  async function muat () {
-    setLoading(true)
+  async function loadData() {
+    setLoading(true);
+    setError('');
     try {
-      const hasil = await getUnits()
-      setUnits(hasil)
+      const data = await getUnits();
+      setUnitList(data);
     } catch (err) {
-      setPesan(err.message)
+      setError(err.message);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   }
 
   useEffect(() => {
-    muat()
-  }, [])
+    loadData();
+  }, []);
 
-  function handleChange (e) {
-    setForm({ ...form, [e.target.name]: e.target.value })
+  function resetForm() {
+    setEditingId(null);
+    setKodeUnit('');
+    setHargaPerBulan(null);
+    setLebarUnit(null);
+    setStatus('kosong');
   }
 
-  function handleEdit (u) {
-    setEditId(u.id_unit)
-    setForm({
-      kode_unit: u.kode_unit,
-      harga_per_bulan: u.harga_per_bulan || '',
-      lebar_unit: u.lebar_unit || '',
-      status: u.status
-    })
-  }
-
-  function handleBatal () {
-    setEditId(null)
-    setForm({
-      kode_unit: '',
-      harga_per_bulan: '',
-      lebar_unit: '',
-      status: 'kosong'
-    })
-  }
-
-  async function handleSubmit (e) {
-    e.preventDefault()
+  async function handleSubmit() {
+    setError('');
+    setMessage('');
+    const payload = {
+      kode_unit: kodeUnit,
+      harga_per_bulan: hargaPerBulan,
+      lebar_unit: lebarUnit,
+      status,
+    };
     try {
-      if (editId) {
-        await updateUnit(editId, form)
-        setPesan('Unit berhasil diubah')
+      if (editingId) {
+        await updateUnit(editingId, payload);
+        setMessage('Unit berhasil diubah');
       } else {
-        await addUnit(form)
-        setPesan('Unit berhasil ditambah')
+        await addUnit(payload);
+        setMessage('Unit berhasil ditambah');
       }
-      handleBatal()
-      await muat()
+      resetForm();
+      await loadData();
     } catch (err) {
-      setPesan(err.message)
+      setError(err.message);
     }
   }
 
-  async function handleHapus (id) {
-    if (!confirm('Hapus unit ini?')) return
-    try {
-      await deleteUnit(id)
-      setPesan('Unit berhasil dihapus')
-      await muat()
-    } catch (err) {
-      setPesan(err.message)
-    }
+  function handleUbah(row) {
+    setEditingId(row.id_unit);
+    setKodeUnit(row.kode_unit);
+    setHargaPerBulan(row.harga_per_bulan);
+    setLebarUnit(row.lebar_unit);
+    setStatus(row.status);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  if (loading) {
-    return <div>Memuat...</div>
+  function handleHapus(row) {
+    confirmDialog({
+      message: `Hapus unit ${row.kode_unit}?`,
+      header: 'Konfirmasi Hapus',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Hapus',
+      rejectLabel: 'Batal',
+      acceptClassName: 'p-button-danger',
+      accept: async () => {
+        setError('');
+        setMessage('');
+        try {
+          await deleteUnit(row.id_unit);
+          setMessage('Unit berhasil dihapus');
+          await loadData();
+        } catch (err) {
+          setError(err.message);
+        }
+      },
+    });
+  }
+
+  function hargaTemplate(row) {
+    if (row.harga_per_bulan === null || row.harga_per_bulan === undefined) {
+      return 'Belum diisi';
+    }
+    return formatRupiah(row.harga_per_bulan);
+  }
+
+  function lebarTemplate(row) {
+    if (row.lebar_unit === null || row.lebar_unit === undefined) {
+      return '-';
+    }
+    return `${row.lebar_unit} m`;
+  }
+
+  function statusTemplate(row) {
+    if (row.status === 'terisi') {
+      return <Tag value="Terisi" severity="success" />;
+    }
+    return <Tag value="Kosong" severity="danger" />;
+  }
+
+  function kondisiTemplate(row) {
+    let severity = 'success';
+    if (row.kondisi === 'Perlu Cek') {
+      severity = 'warning';
+    }
+    if (row.kondisi === 'Perlu Perbaikan') {
+      severity = 'danger';
+    }
+    return <Tag value={row.kondisi} severity={severity} />;
+  }
+
+  function konfirmasiTemplate(row) {
+    if (row.perlu_konfirmasi) {
+      return <Tag value="Perlu konfirmasi" severity="danger" />;
+    }
+    return <Tag value="Terkonfirmasi" severity="success" />;
+  }
+
+  function penyewaTemplate(row) {
+    return row.nama_penyewa || '-';
+  }
+
+  function aksiTemplate(row) {
+    return (
+      <div className="flex flex-wrap gap-2">
+        <Button
+          label="Ubah"
+          icon="pi pi-pencil"
+          severity="help"
+          size="small"
+          onClick={() => handleUbah(row)}
+        />
+        <Button
+          label="Hapus"
+          icon="pi pi-trash"
+          severity="danger"
+          size="small"
+          disabled={row.status === 'terisi'}
+          tooltip={row.status === 'terisi' ? 'Unit masih terisi' : ''}
+          onClick={() => handleHapus(row)}
+        />
+      </div>
+    );
   }
 
   return (
-    <div className='space-y-6'>
+    <div>
+      <ConfirmDialog />
       <PageHeader
-        title='Manajemen Unit'
-        subtitle='Kelola unit kontrakan Hj. Yuyun'
-        onReload={muat}
+        title="Manajemen Unit"
+        subtitle="Kelola data unit kontrakan"
+        onReload={loadData}
       />
-      {pesan && <p>{pesan}</p>}
-      <Card>
-        <CardHeader>
-          <CardTitle>{editId ? 'Ubah Unit' : 'Tambah Unit'}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className='space-y-4'>
-            <div className='grid grid-cols-4 gap-4'>
-              <div>
-                <Label>Kode Unit</Label>
-                <Input
-                  name='kode_unit'
-                  value={form.kode_unit}
-                  onChange={handleChange}
-                  placeholder='KTR-11'
-                  required
-                />
-              </div>
-              <div>
-                <Label>Harga per Bulan</Label>
-                <Input
-                  name='harga_per_bulan'
-                  type='number'
-                  value={form.harga_per_bulan}
-                  onChange={handleChange}
-                  placeholder='600000'
-                  required
-                />
-              </div>
-              <div>
-                <Label>Lebar Unit</Label>
-                <Input
-                  name='lebar_unit'
-                  value={form.lebar_unit}
-                  onChange={handleChange}
-                  placeholder='3x5 m'
-                />
-              </div>
-              <div>
-                <Label>Status</Label>
-                <select
-                  name='status'
-                  value={form.status}
-                  onChange={handleChange}
-                  className='w-full border rounded-md h-10 px-3'
-                >
-                  <option value='kosong'>Kosong</option>
-                  <option value='terisi'>Terisi</option>
-                </select>
-              </div>
-            </div>
-            <div className='flex gap-2'>
-              <Button
-                type='submit'
-                className='bg-slate-900 text-white hover:bg-slate-800'
-              >
-                {editId ? 'Simpan Perubahan' : 'Tambah Unit'}
-              </Button>
-              {editId && (
-                <Button type='button' variant='outline' onClick={handleBatal}>
-                  Batal
-                </Button>
-              )}
-            </div>
-          </form>
-        </CardContent>
+
+      {error && (
+        <Message severity="error" text={error} className="mb-4 w-full" />
+      )}
+      {message && (
+        <Message severity="success" text={message} className="mb-4 w-full" />
+      )}
+
+      <Card title={editingId ? 'Ubah Unit' : 'Tambah Unit'} className="mb-6">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <label className="text-base font-medium">Kode Unit</label>
+            <InputText
+              value={kodeUnit}
+              onChange={(e) => setKodeUnit(e.target.value)}
+              placeholder="Contoh: KTR-11"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label className="text-base font-medium">Harga per Bulan</label>
+            <InputNumber
+              value={hargaPerBulan}
+              onValueChange={(e) => setHargaPerBulan(e.value)}
+              mode="currency"
+              currency="IDR"
+              locale="id-ID"
+              placeholder="Harga per bulan"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label className="text-base font-medium">Lebar Unit (m)</label>
+            <InputNumber
+              value={lebarUnit}
+              onValueChange={(e) => setLebarUnit(e.value)}
+              placeholder="Lebar unit"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label className="text-base font-medium">Status</label>
+            <Dropdown
+              value={status}
+              options={statusOptions}
+              onChange={(e) => setStatus(e.value)}
+              placeholder="Pilih status"
+            />
+          </div>
+        </div>
+        <div className="mt-6 flex flex-wrap gap-2">
+          <Button
+            label={editingId ? 'Simpan Perubahan' : 'Tambah Unit'}
+            icon={editingId ? 'pi pi-save' : 'pi pi-plus'}
+            severity="info"
+            onClick={handleSubmit}
+          />
+          {editingId && (
+            <Button
+              label="Batal"
+              icon="pi pi-times"
+              severity="secondary"
+              onClick={resetForm}
+            />
+          )}
+        </div>
       </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>Daftar Unit</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table className='text-base'>
-            <TableHeader>
-              <TableRow className='bg-slate-200 border-b-2 border-slate-400 hover:bg-slate-200'>
-                <TableHead className='text-base font-bold uppercase tracking-wide text-slate-900'>
-                  Unit
-                </TableHead>
-                <TableHead className='text-base font-bold uppercase tracking-wide text-slate-900'>
-                  Harga
-                </TableHead>
-                <TableHead className='text-base font-bold uppercase tracking-wide text-slate-900'>
-                  Lebar
-                </TableHead>
-                <TableHead className='text-base font-bold uppercase tracking-wide text-slate-900'>
-                  Status
-                </TableHead>
-                <TableHead className='text-base font-bold uppercase tracking-wide text-slate-900'>
-                  Aksi
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {units.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={5} className='text-base'>
-                    Belum ada unit
-                  </TableCell>
-                </TableRow>
-              )}
-              {units.map((u, i) => (
-                <TableRow
+
+      <Card title="Daftar Unit">
+        {loading ? (
+          <p className="text-base text-slate-500">Memuat data unit...</p>
+        ) : (
+          <>
+            <div className="hidden md:block">
+              <DataTable
+                value={unitList}
+                paginator
+                rows={10}
+                rowsPerPageOptions={[5, 10, 20]}
+                stripedRows
+                emptyMessage="Belum ada unit"
+              >
+                <Column field="kode_unit" header="Unit" sortable />
+                <Column header="Harga" body={hargaTemplate} />
+                <Column header="Lebar" body={lebarTemplate} />
+                <Column header="Status" body={statusTemplate} />
+                <Column header="Kondisi" body={kondisiTemplate} />
+                <Column header="Konfirmasi" body={konfirmasiTemplate} />
+                <Column header="Penyewa" body={penyewaTemplate} />
+                <Column header="Aksi" body={aksiTemplate} />
+              </DataTable>
+            </div>
+
+            <div className="flex flex-col gap-3 md:hidden">
+              {unitList.map((u) => (
+                <div
                   key={u.id_unit}
-                  className={i % 2 === 0 ? 'bg-white' : 'bg-slate-50'}
+                  className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-white p-4"
                 >
-                  <TableCell className='font-medium text-base'>
+                  <p className="text-lg font-bold text-slate-900">
                     {u.kode_unit}
-                  </TableCell>
-                  <TableCell className='text-base'>
-                    {rupiah(u.harga_per_bulan)}
-                  </TableCell>
-                  <TableCell className='text-base'>
-                    {u.lebar_unit || '-'}
-                  </TableCell>
-                  <TableCell>
-                    <Badge className={badgeClass(u.status)}>
-                      {u.status === 'terisi' ? 'Terisi' : 'Kosong'}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className='space-x-2'>
-                    <Button
-                      size='sm'
-                      className='bg-slate-900 text-white hover:bg-slate-800'
-                      onClick={() => handleEdit(u)}
-                    >
-                      Ubah
-                    </Button>
-                    <Button
-                      size='sm'
-                      className='bg-red-600 text-white hover:bg-red-700'
-                      onClick={() => handleHapus(u.id_unit)}
-                    >
-                      Hapus
-                    </Button>
-                  </TableCell>
-                </TableRow>
+                  </p>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-slate-500">Harga</span>
+                    {hargaTemplate(u)}
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-slate-500">Lebar</span>
+                    {lebarTemplate(u)}
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-slate-500">Status</span>
+                    {statusTemplate(u)}
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-slate-500">Kondisi</span>
+                    {kondisiTemplate(u)}
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-slate-500">Konfirmasi</span>
+                    {konfirmasiTemplate(u)}
+                  </div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-slate-500">Penyewa</span>
+                    {penyewaTemplate(u)}
+                  </div>
+                  <div className="mt-2">{aksiTemplate(u)}</div>
+                </div>
               ))}
-            </TableBody>
-          </Table>
-        </CardContent>
+              {unitList.length === 0 && (
+                <p className="text-slate-500">Belum ada unit</p>
+              )}
+            </div>
+          </>
+        )}
       </Card>
     </div>
-  )
+  );
 }

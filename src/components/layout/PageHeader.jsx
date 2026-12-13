@@ -1,20 +1,20 @@
-import { Button } from '../ui/button'
+import { Button } from 'primereact/button';
 
-export default function PageHeader ({ title, subtitle, onReload }) {
+export default function PageHeader({ title, subtitle, onReload }) {
   return (
-    <div className='flex items-start justify-between mb-6'>
-      <div>
-        <h1 className='text-2xl font-bold'>{title}</h1>
-        <p className='text-sm text-slate-500'>{subtitle}</p>
+    <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+            <div>
+        <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
+        <p className="text-base text-slate-500">{subtitle}</p>
       </div>
       {onReload && (
         <Button
-          className='bg-slate-900 text-white hover:bg-slate-800'
+          label="Muat Ulang"
+          icon="pi pi-refresh"
+          severity="contrast"
           onClick={onReload}
-        >
-          Muat Ulang
-        </Button>
+        />
       )}
     </div>
-  )
+  );
 }
