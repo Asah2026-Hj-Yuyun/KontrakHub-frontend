@@ -106,3 +106,8 @@
     font-size: 13px;
   }
 }
+
+.kh-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.kh-toast { position: fixed; right: 20px; bottom: 20px; padding: 12px 16px; border-radius: 8px; color: #fff; font-size: 14px; font-weight: 500; z-index: 1100; box-shadow: 0 6px 16px rgba(0,0,0,0.15); }
+.kh-toast.success { background: #059669; }
+.kh-toast.error { background: #dc2626; }

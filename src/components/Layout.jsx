@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   LayoutDashboard,
   Building2,
@@ -6,6 +7,8 @@ import {
   CalendarClock,
   Wallet,
   LogOut,
+  Menu,
+  X,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -19,9 +22,32 @@ const NAV_ITEMS = [
 ];
 
 export default function Layout({ user, activeMenu, onSelectMenu, onLogout, children }) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const handleSelect = (id) => {
+    onSelectMenu(id);
+    setSidebarOpen(false);
+  };
+
   return (
     <div className="app-layout">
-      <aside className="sidebar">
+      <header className="mobile-topbar">
+        <button
+          type="button"
+          className="mobile-menu-btn"
+          onClick={() => setSidebarOpen((v) => !v)}
+          aria-label="Toggle menu"
+        >
+          {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
+        <span className="mobile-topbar-title">KontrakHub</span>
+      </header>
+
+      {sidebarOpen && (
+        <div className="sidebar-backdrop" onClick={() => setSidebarOpen(false)} />
+      )}
+
+      <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
         <div className="sidebar-header">
           <h1 className="sidebar-title">KontrakHub</h1>
           <p className="sidebar-subtitle">Kontrakan Hj. Yuyun</p>
@@ -34,7 +60,7 @@ export default function Layout({ user, activeMenu, onSelectMenu, onLogout, child
             return (
               <button
                 key={item.id}
-                onClick={() => !item.soon && onSelectMenu(item.id)}
+                onClick={() => !item.soon && handleSelect(item.id)}
                 disabled={item.soon}
                 className={`nav-item ${isActive ? 'active' : ''}`}
               >
