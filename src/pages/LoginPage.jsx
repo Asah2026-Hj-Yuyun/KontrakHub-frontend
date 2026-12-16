@@ -1,82 +1,81 @@
-import { useState } from 'react';
-import { Building2, Lock, Mail } from 'lucide-react';
-import { login } from '../services/api';
+import { useState } from 'react'
+import { Button } from '../components/ui/button'
+import { Input } from '../components/ui/input'
+import { Label } from '../components/ui/label'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle
+} from '../components/ui/card'
 
-export default function LoginPage({ onLoginSuccess }) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+export default function LoginPage ({ onLogin }) {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState('')
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
+  async function handleSubmit (e) {
+    e.preventDefault()
+    setError('')
+    setLoading(true)
     try {
-      const result = await login(email, password);
-      onLoginSuccess(result.user);
+      await onLogin(email, password)
     } catch (err) {
-      setError(err.message || 'Gagal masuk ke sistem');
+      setError(err.message || 'Gagal masuk ke sistem')
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   return (
-    <div className="login-container">
-      <div className="login-card">
-        <div className="login-brand">
-          <div className="login-brand-icon">
-            <Building2 size={24} />
-          </div>
-          <div>
-            <h1 className="login-brand-title">KontrakHub</h1>
-            <p className="login-brand-subtitle">Sistem Monitoring Kontrakan Hj. Yuyun</p>
-          </div>
-        </div>
-
-        {error && <div className="alert-error">{error}</div>}
-
-        <form onSubmit={handleSubmit} className="login-form">
-          <div>
-            <label className="form-label">Email</label>
-            <div className="input-wrapper">
-              <Mail className="input-icon" />
-              <input
-                type="email"
+    <div className='min-h-screen flex items-center justify-center p-4'>
+      <Card className='w-full max-w-md'>
+        <CardHeader>
+          <CardTitle className='text-2xl'>KontrakHub</CardTitle>
+          <CardDescription>
+            Sistem Monitoring Kontrakan Hj. Yuyun
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {error && (
+            <p className='mb-4 p-3 text-sm bg-red-100 text-red-700 rounded-md'>
+              {error}
+            </p>
+          )}
+          <form onSubmit={handleSubmit} className='space-y-4'>
+            <div className='space-y-2'>
+              <Label htmlFor='email'>Email</Label>
+              <Input
+                id='email'
+                type='email'
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="form-input"
-                placeholder="email@gmail.com"
+                onChange={e => setEmail(e.target.value)}
+                placeholder='email@gmail.com'
               />
             </div>
-          </div>
-
-          <div>
-            <label className="form-label">Kata Sandi</label>
-            <div className="input-wrapper">
-              <Lock className="input-icon" />
-              <input
-                type="password"
+            <div className='space-y-2'>
+              <Label htmlFor='password'>Kata Sandi</Label>
+              <Input
+                id='password'
+                type='password'
                 required
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="form-input"
-                placeholder="••••••••"
+                onChange={e => setPassword(e.target.value)}
+                placeholder='••••••••'
               />
             </div>
-          </div>
-
-          <button type="submit" disabled={loading} className="btn-primary">
-            {loading ? 'Memproses...' : 'Masuk ke Dashboard'}
-          </button>
-        </form>
-
-        <p className="login-hint">
-          Pastikan backend lokal aktif. Data dashboard berasal dari database.
-        </p>
-      </div>
+            <Button type='submit' disabled={loading} className='w-full'>
+              {loading ? 'Memproses...' : 'Masuk ke Dashboard'}
+            </Button>
+          </form>
+          <p className='text-xs text-muted-foreground mt-4'>
+            Pastikan backend lokal aktif di port 4000.
+          </p>
+        </CardContent>
+      </Card>
     </div>
-  );
+  )
 }

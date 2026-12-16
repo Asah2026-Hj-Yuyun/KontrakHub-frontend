@@ -1,10 +1,3 @@
-/**
- * Data fixture skenario uji:
- * - 10 unit (6 terisi, 4 kosong)
- * - Total tagihan Rp4.150.000 (Dibayar Rp1.550.000, Belum dibayar Rp2.600.000)
- * - Penanganan harga kosong ("Belum diisi") tanpa crash atau dihitung Rp0
- */
-
 export const MOCK_UNITS = [
   {
     idUnit: 1,
@@ -114,7 +107,7 @@ export const MOCK_UNITS = [
   {
     idUnit: 8,
     kodeUnit: 'KTR-08',
-    hargaPerBulan: null, // Uji penanganan data harga
+    hargaPerBulan: null,
     kamarTidur: 1,
     kamarMandi: 1,
     dapur: 1,

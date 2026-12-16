@@ -1,20 +1,19 @@
 # KontrakHub Frontend
 
-**Frontend** untuk aplikasi manajemen kontrakan *KontrakHub* (Kontrakan Hj. Yuyun) yang dibangun menggunakan **React 18**, **Vite**, **Lucide Icons**, dan **CSS**. Aplikasi ini terhubung ke **KontrakHub-backend** dan menyediakan 7 menu utama: **Dashboard Monitoring**, **Manajemen Unit**, **Kondisi Unit**, **Data Penyewa**, **Masa Sewa**, **Pembayaran**, serta **Reminder & WhatsApp**.
+**Frontend** untuk aplikasi manajemen kontrakan *KontrakHub* (Kontrakan Hj. Yuyun) yang dibangun menggunakan **React 18**, **Vite**, **Tailwind CSS v4**, **shadcn/ui**, dan **Lucide Icons**. Aplikasi ini terhubung ke **KontrakHub-backend** dan menyediakan 7 menu utama: **Dashboard Monitoring**, **Manajemen Unit**, **Kondisi Unit**, **Data Penyewa**, **Masa Sewa**, **Pembayaran**, serta **Reminder & WhatsApp**.
 
 ## Fitur Utama
 
-- **Dashboard Monitoring:** Ringkasan jumlah unit, hunian, kondisi unit, masa sewa mendekati akhir, total tagihan, pembayaran lunas/belum lunas/terlambat, serta filter periode bulan dan pencarian unit.
-- **Manajemen Unit, Penyewa & Masa Sewa:** Tambah, ubah, hapus (khusus peran `pemilik`), serta pencarian data.
+- **Dashboard Monitoring:** Ringkasan jumlah unit, hunian, kondisi unit, masa sewa mendekati akhir, total tagihan, pembayaran lunas/belum lunas/terlambat, serta filter periode bulan.
+- **Manajemen Unit, Penyewa & Masa Sewa:** Tambah, ubah, dan hapus data (sesuai hak akses `pemilik` / `pendamping`).
 - **Kondisi Unit:** Pencatatan pemeriksaan lapangan dan status konfirmasi unit.
 - **Pembayaran & Reminder WhatsApp:** Pembuatan tagihan bulanan, pencatatan pelunasan, serta pratinjau pesan pengingat WhatsApp (H-7 hingga lewat jatuh tempo).
-- **Antarmuka Responsif & Interaktif:** Dilengkapi *drawer sidebar* untuk layar mobile, notifikasi *toast*, dan modal konfirmasi hapus.
 
 ## Teknologi yang Digunakan
 
 - **React 18** – library UI berbasis komponen.
 - **Vite** – bundler & development server cepat.
-- **CSS (`src/style/style.css` & `src/pages/monitoring.css`)** – styling antarmuka responsif.
+- **Tailwind CSS v4 (`@tailwindcss/vite`, `src/index.css`) & shadcn/ui (`src/components/ui/*`)** – styling antarmuka modern dan responsif.
 - **Lucide Icons (`lucide-react`)** – ikon vektor modern.
 - **Fetch API** – komunikasi HTTP ke backend (`src/services/api.js`).
 
@@ -49,10 +48,10 @@
 
 ## Integrasi API Backend
 
-Frontend terhubung ke **KontrakHub-backend** pada `http://localhost:4000/api/v1`:
+Frontend terhubung ke **KontrakHub-backend** pada `http://127.0.0.1:4000/api/v1` (atau `VITE_API_BASE_URL` di `.env`):
 
 - `POST /auth/login` & `GET /auth/me` – autentikasi JWT dan profil pengguna (`pemilik` / `pendamping`).
-- `GET /dashboard?periode=YYYY-MM` – ringkasan dashboard monitoring.
+- `GET /dashboard?periode=YYYY-MM` – ringkasan dashboard monitoring dan kondisi unit.
 - `GET /unit`, `POST /unit`, `PUT /unit/:id`, `DELETE /unit/:id` – manajemen unit.
 - `GET /penyewa`, `POST /penyewa`, `PUT /penyewa/:id`, `DELETE /penyewa/:id` – manajemen data penyewa.
 - `GET /masa-sewa`, `POST /masa-sewa`, `PUT /masa-sewa/:id`, `DELETE /masa-sewa/:id` – manajemen masa sewa.
@@ -66,23 +65,26 @@ Frontend terhubung ke **KontrakHub-backend** pada `http://localhost:4000/api/v1`
 KontrakHub-frontend/
 ├─ src/
 │  ├─ components/
-│  │  ├─ Layout.jsx            # Sidebar navigasi responsif & layout utama
-│  │  └─ UnitForm.jsx          # Komponen formulir unit
+│  │  ├─ layout/
+│  │  │  ├─ PageHeader.jsx     # Header halaman
+│  │  │  └─ Sidebar.jsx        # Sidebar navigasi responsif
+│  │  └─ ui/                   # Komponen UI (button, card, table, badge, input, select, label)
 │  ├─ data/
 │  │  └─ mockData.js           # Data fixture referensi
+│  ├─ hooks/
+│  │  └─ useAuth.js            # Hook manajemen autentikasi
 │  ├─ pages/
 │  │  ├─ LoginPage.jsx         # Halaman login JWT
-│  │  ├─ MonitoringPage.jsx    # Halaman terpadu (Dashboard, Unit, Kondisi, Penyewa, Sewa, Pembayaran, Reminder)
-│  │  ├─ DashboardPage.jsx     # Komponen dashboard
-│  │  ├─ UnitsPage.jsx         # Komponen manajemen unit
-│  │  └─ monitoring.css        # Stylesheet halaman monitoring & toast
+│  │  └─ pemilik/              # Halaman Dashboard, Unit, Kondisi, Penyewa, Masa Sewa, Pembayaran, Reminder
 │  ├─ services/
 │  │  └─ api.js                # Integrasi REST API ke backend
-│  ├─ style/
-│  │  └─ style.css             # Stylesheet utama & responsivitas mobile
-│  ├─ App.jsx                  # Root komponen & manajemen sesi login
+│  ├─ utils/
+│  │  └─ format.js             # Helper format rupiah & tanggal
+│  ├─ App.jsx                  # Root komponen & routing menu
+│  ├─ index.css                # Konfigurasi Tailwind CSS v4 & tema shadcn/ui
 │  └─ main.jsx                 # Entry point React
 ├─ .gitignore
+├─ components.json
 ├─ index.html
 ├─ package.json
 ├─ vite.config.js
