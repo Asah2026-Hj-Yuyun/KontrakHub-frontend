@@ -9,6 +9,7 @@ const MENUS = [
   { id: 'masa-sewa', label: 'Masa Sewa', icon: 'pi pi-calendar' },
   { id: 'pembayaran', label: 'Pembayaran', icon: 'pi pi-wallet' },
   { id: 'reminder', label: 'Reminder & WhatsApp', icon: 'pi pi-whatsapp' },
+  { id: 'asisten', label: 'Asisten AI', icon: 'pi pi-comments' },
 ];
 
 function MenuContent({ user, activeMenu, onPick, onLogout }) {

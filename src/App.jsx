@@ -1,3 +1,4 @@
+import Asisten from './pages/Asisten';
 import { useState } from 'react';
 import { Button } from 'primereact/button';
 import { useAuth } from './hooks/useAuth';
@@ -68,6 +69,7 @@ export default function App() {
           {activeMenu === 'masa-sewa' && (user?.peran === 'pendamping' ? <MasaSewaPendamping /> : <MasaSewaPemilik />)}
           {activeMenu === 'pembayaran' && (user?.peran === 'pendamping' ? <PembayaranPendamping /> : <PembayaranPemilik />)}
           {activeMenu === 'reminder' && (user?.peran === 'pendamping' ? <ReminderPendamping /> : <ReminderPemilik />)}
+          {activeMenu === 'asisten' && <Asisten />}
         </main>
       </div>
     </div>
