@@ -1,16 +1,23 @@
+import Asisten from './pages/Asisten';
 import { useState } from 'react';
 import { Button } from 'primereact/button';
 import { useAuth } from './hooks/useAuth';
 import Sidebar from './components/layout/Sidebar';
 import LoginPage from './pages/LoginPage';
-import DashboardPage from './pages/pemilik/DashboardPemilik';
-import Asisten from './pages/Asisten';
-import UnitsPage from './pages/pemilik/UnitsPemilik';
-import KondisiPage from './pages/pemilik/KondisiPemilik';
-import PenyewaPage from './pages/pemilik/PenyewaPemilik';
-import MasaSewaPage from './pages/pemilik/MasaSewaPemilik';
-import PembayaranPage from './pages/pemilik/PembayaranPemilik';
-import ReminderPage from './pages/pemilik/ReminderPemilik';
+import DashboardPemilik from './pages/pemilik/DashboardPemilik';
+import UnitsPemilik from './pages/pemilik/UnitsPemilik';
+import KondisiPemilik from './pages/pemilik/KondisiPemilik';
+import PenyewaPemilik from './pages/pemilik/PenyewaPemilik';
+import MasaSewaPemilik from './pages/pemilik/MasaSewaPemilik';
+import PembayaranPemilik from './pages/pemilik/PembayaranPemilik';
+import ReminderPemilik from './pages/pemilik/ReminderPemilik';
+import DashboardPendamping from './pages/pendamping/DashboardPendamping';
+import UnitsPendamping from './pages/pendamping/UnitsPendamping';
+import KondisiPendamping from './pages/pendamping/KondisiPendamping';
+import PenyewaPendamping from './pages/pendamping/PenyewaPendamping';
+import MasaSewaPendamping from './pages/pendamping/MasaSewaPendamping';
+import PembayaranPendamping from './pages/pendamping/PembayaranPendamping';
+import ReminderPendamping from './pages/pendamping/ReminderPendamping';
 
 export default function App() {
   const { user, checking, login, logout } = useAuth();
@@ -55,14 +62,14 @@ export default function App() {
           </div>
         </header>
         <main className="p-4 sm:p-6">
-          {activeMenu === 'dashboard' && <DashboardPage user={user} />}
+          {activeMenu === 'dashboard' && (user?.peran === 'pendamping' ? <DashboardPendamping user={user} /> : <DashboardPemilik user={user} />)}
+          {activeMenu === 'units' && (user?.peran === 'pendamping' ? <UnitsPendamping /> : <UnitsPemilik />)}
+          {activeMenu === 'kondisi' && (user?.peran === 'pendamping' ? <KondisiPendamping /> : <KondisiPemilik />)}
+          {activeMenu === 'penyewa' && (user?.peran === 'pendamping' ? <PenyewaPendamping /> : <PenyewaPemilik />)}
+          {activeMenu === 'masa-sewa' && (user?.peran === 'pendamping' ? <MasaSewaPendamping /> : <MasaSewaPemilik />)}
+          {activeMenu === 'pembayaran' && (user?.peran === 'pendamping' ? <PembayaranPendamping /> : <PembayaranPemilik />)}
+          {activeMenu === 'reminder' && (user?.peran === 'pendamping' ? <ReminderPendamping /> : <ReminderPemilik />)}
           {activeMenu === 'asisten' && <Asisten />}
-          {activeMenu === 'units' && <UnitsPage />}
-          {activeMenu === 'kondisi' && <KondisiPage />}
-          {activeMenu === 'penyewa' && <PenyewaPage />}
-          {activeMenu === 'masa-sewa' && <MasaSewaPage />}
-          {activeMenu === 'pembayaran' && <PembayaranPage />}
-          {activeMenu === 'reminder' && <ReminderPage />}
         </main>
       </div>
     </div>
