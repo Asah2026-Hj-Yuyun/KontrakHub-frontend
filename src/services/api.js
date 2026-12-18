@@ -929,3 +929,8 @@ export async function getWhatsappPreview (idMasaSewa, tanggal) {
     nomor_tujuan: nomor
   }
 }
+
+export async function monitoringRequest(path, method='GET', body) {
+  const result = await request(path,{method,body:body===undefined?undefined:JSON.stringify(body)})
+  return result.data
+}
