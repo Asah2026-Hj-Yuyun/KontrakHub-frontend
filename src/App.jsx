@@ -4,9 +4,13 @@ import { useAuth } from './hooks/useAuth';
 import Sidebar from './components/layout/Sidebar';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/pemilik/DashboardPemilik';
-import MonitoringPage from './pages/MonitoringPage';
 import Asisten from './pages/Asisten';
-const menus = {units:'unit',kondisi:'kondisi',penyewa:'penyewa','masa-sewa':'sewa',pembayaran:'pembayaran',reminder:'reminder'};
+import UnitsPage from './pages/pemilik/UnitsPemilik';
+import KondisiPage from './pages/pemilik/KondisiPemilik';
+import PenyewaPage from './pages/pemilik/PenyewaPemilik';
+import MasaSewaPage from './pages/pemilik/MasaSewaPemilik';
+import PembayaranPage from './pages/pemilik/PembayaranPemilik';
+import ReminderPage from './pages/pemilik/ReminderPemilik';
 
 export default function App() {
   const { user, checking, login, logout } = useAuth();
@@ -52,8 +56,13 @@ export default function App() {
         </header>
         <main className="p-4 sm:p-6">
           {activeMenu === 'dashboard' && <DashboardPage user={user} />}
-          {menus[activeMenu] && <MonitoringPage key={activeMenu} menu={menus[activeMenu]} user={user}/>}
-          {activeMenu === 'asisten' && <Asisten/>}
+          {activeMenu === 'asisten' && <Asisten />}
+          {activeMenu === 'units' && <UnitsPage />}
+          {activeMenu === 'kondisi' && <KondisiPage />}
+          {activeMenu === 'penyewa' && <PenyewaPage />}
+          {activeMenu === 'masa-sewa' && <MasaSewaPage />}
+          {activeMenu === 'pembayaran' && <PembayaranPage />}
+          {activeMenu === 'reminder' && <ReminderPage />}
         </main>
       </div>
     </div>
